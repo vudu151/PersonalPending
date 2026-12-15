@@ -572,8 +572,7 @@ function render(){
   const yearMode=page==='analytics'&&anaMode==='year';
   const label=yearMode?'Năm '+selYear:ymLabel(sel);
   const nextOk=yearMode?selYear<NOW_Y+1:sel<shiftYm(NOW_YM,1);
-  const subs={overview:'Tình hình chi tiêu và tiết kiệm trong tháng',tx:'Mọi khoản chi và khoản để dành',analytics:yearMode?'So sánh giữa các năm':'So sánh giữa các tháng',budget:'Hạn mức, tiết kiệm và mục tiêu'};
-  $('#main').innerHTML=`<div class="top"><div><h1 class="dt-only">${PAGES[page]}</h1><button class="btn ghost hide-out mo-only" data-act="logout" style="width:44px;height:44px;padding:0;border-radius:22px;color:var(--exp)" aria-label="Đăng xuất"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button><div class="sub">${subs[page]}</div></div>
+  $('#main').innerHTML=`<div class="top"><div><h1 class="dt-only">${PAGES[page]}</h1><button class="btn ghost hide-out mo-only" data-act="logout" style="width:44px;height:44px;padding:0;border-radius:22px;color:var(--exp)" aria-label="Đăng xuất"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
     <div class="right">${page==='budget'?`<button class="btn" data-act="toggleLock" style="width:44px;height:44px;padding:0;border-radius:22px;background:${budgetLocked?'var(--brand)':'var(--warn)'};color:${budgetLocked?'#fff':'#000'}" aria-label="${budgetLocked?'Mở khóa':'Khóa'}" title="${budgetLocked?'Mở khóa':'Khóa'}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${budgetLocked?'<rect x="5" y="11" width="14" height="10" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>':'<rect x="5" y="11" width="14" height="10" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>'}</svg></button>`:''}${store.canExport?'<button class="btn" data-act="export" style="width:44px;height:44px;padding:0;border-radius:22px" aria-label="Xuất Excel" title="Xuất Excel"><svg class="i" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></button>':''}<div class="period"><button data-act="prev" aria-label="Kỳ trước"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span>${label}</span><button data-act="next" aria-label="Kỳ sau" ${nextOk?'':'disabled'}><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div></div></div>
     <div id="pg"></div>`;
   ({overview:pOverview,tx:pTx,analytics:pAnalytics,budget:pBudget})[page]($('#pg'));
@@ -617,16 +616,16 @@ function pOverview(box){
      <div class="stat"><span class="k">Đã để dành</span><span class="v num">${short(a.savedTot)}</span><span class="d flat">${saveSum(m)?pct(a.savedTot/saveSum(m))+' kế hoạch':'Chưa đặt kế hoạch'}</span></div>
      <div class="stat"><span class="k">Tỷ lệ tiết kiệm${past?'':' dự kiến'}</span><span class="v num">${rate==null?'–':pct(rate)}</span><span class="d ${rate!=null&&rate>=m.savePct?'down':'up'}">Mục tiêu ${pct(m.savePct)}</span></div>
    </div>
-   <section class="card s5 dcard"><div class="card-h"><div><h3>Chi tiêu theo danh mục</h3><p>Tiền đang đi đâu nhiều nhất</p></div></div>${donutHtml(a)}</section>
-   <section class="card s7 fill"><div class="card-h"><div><h3>Nhịp chi tiêu</h3><p>Chi cộng dồn so với nhịp chi đều theo ngân sách và tháng trước</p></div></div><div class="chart"><canvas id="cPace"></canvas></div></section>
-   <section class="card s7"><div class="card-h"><div><h3>Ngân sách</h3><p>Các danh mục dùng nhiều hạn mức nhất</p></div><button class="link" data-page="budget">Xem tất cả</button></div>
+   <section class="card s5 dcard"><div class="card-h"><div><h3>Chi tiêu theo danh mục</h3></div></div>${donutHtml(a)}</section>
+   <section class="card s7 fill"><div class="card-h"><div><h3>Nhịp chi tiêu</h3></div></div><div class="chart"><canvas id="cPace"></canvas></div></section>
+   <section class="card s7"><div class="card-h"><div><h3>Ngân sách</h3></div><button class="link" data-page="budget">Xem tất cả</button></div>
      ${used6.map(x=>{const r=x.b?x.s/x.b:(x.s?2:0),cls=r>1?'exp':r>=.8?'warn':'brand';return`<div class="row">${ico(x.c)}<div class="t"><div class="n">${x.c.name}</div><div class="pbar"><i style="width:${Math.min(100,r*100)}%;background:var(--${cls})"></i></div></div><div class="a num">${short(x.s)}<small>${r>1?`<span class="up">vượt ${short(x.s-x.b)}</span>`:'còn '+short(x.b-x.s)}</small></div></div>`}).join('')||'<p class="flat">Chưa có hạn mức.</p>'}
    </section>
    <div class="s5" style="display:grid;gap:16px;align-content:start">
-     <section class="card"><div class="card-h"><div><h3>Tiết kiệm tháng này</h3><p>Vàng và tiền so với kế hoạch</p></div></div>
+     <section class="card"><div class="card-h"><div><h3>Tiết kiệm tháng này</h3></div></div>
        ${SAV.map(c=>{const b=m.budgets[c.id]||0,s=a.saved[c.id],r=b?s/b:(s?1:0);return`<div class="row">${ico(c)}<div class="t"><div class="n">${c.name.replace('Tiết kiệm ','').replace(/^./,x=>x.toUpperCase())}</div><div class="pbar"><i style="width:${Math.min(100,r*100)}%;background:${c.c}"></i></div></div><div class="a num">${short(s)}<small>/ ${short(b)}</small></div></div>`}).join('')}
      </section>
-     ${tl.length?`<section class="card"><div class="card-h"><div><h3>Gợi ý điều chỉnh</h3><p>Tính từ tháng này và 2 tháng trước</p></div></div><ul class="tips">${tl.slice(0,4).map(t=>`<li class="${t.k==='g'?'':t.k}">${esc(t.t)}</li>`).join('')}</ul>${sel<=NOW_YM?`<button class="btn ghost block" style="margin-top:12px" data-act="nextplan">Tạo kế hoạch ${ymLabel(shiftYm(sel,1)).toLowerCase()}</button>`:''}</section>`:''}
+     ${tl.length?`<section class="card"><div class="card-h"><div><h3>Gợi ý điều chỉnh</h3></div></div><ul class="tips">${tl.slice(0,4).map(t=>`<li class="${t.k==='g'?'':t.k}">${esc(t.t)}</li>`).join('')}</ul>${sel<=NOW_YM?`<button class="btn ghost block" style="margin-top:12px" data-act="nextplan">Tạo kế hoạch ${ymLabel(shiftYm(sel,1)).toLowerCase()}</button>`:''}</section>`:''}
    </div>
    <section class="card"><div class="card-h"><div><h3>Giao dịch gần đây</h3></div><button class="link" data-page="tx">Xem tất cả</button></div>
      ${recent.length?recent.map(t=>txRow(t)).join(''):'<div class="empty"><b>Chưa có giao dịch</b>Bấm nút + để ghi khoản đầu tiên.</div>'}</section>
@@ -718,14 +717,14 @@ function anaMonth(box){
     <div class="stat"><span class="k">Tháng chi ít nhất</span><span class="v num">${short(mn.total)}</span><span class="d down">${ymLabel(mn.ym)}</span></div>
     <div class="stat"><span class="k">Tiết kiệm trung bình</span><span class="v num">${pct(avgRate)}</span><span class="d flat">để dành ${short(svAvg)}/tháng</span></div></div>
    <div class="grid">
-    ${ins.length?`<section class="card"><div class="card-h"><div><h3>Nhận xét</h3><p>Tháng gần nhất so với tháng trước</p></div></div><ul class="tips">${ins.map(t=>`<li>${t}</li>`).join('')}</ul></section>`:''}
-    <section class="card"><div class="card-h"><div><h3>Thu nhập đi đâu qua các tháng</h3><p>Mỗi cột là thu nhập một tháng: thiết yếu, mong muốn, vàng, tiền và phần còn dư. Đường nét đứt là ngân sách chi tiêu.${D.some(d=>d.partial)?' Dấu * là tháng đang chạy.':''}</p></div></div><div class="chart t"><canvas id="mFlow"></canvas></div></section>
-    <section class="card"><div class="card-h"><div><h3>Từng danh mục qua các tháng</h3><p>Màu càng đậm là tháng càng gần đây</p></div></div><div class="chart t"><canvas id="mCats"></canvas></div></section>
-    <section class="card l6"><div class="card-h"><div><h3>Xem kỹ một danh mục</h3><p>Cột là thực chi, đường đứt là hạn mức</p></div>
+    ${ins.length?`<section class="card"><div class="card-h"><div><h3>Nhận xét</h3></div></div><ul class="tips">${ins.map(t=>`<li>${t}</li>`).join('')}</ul></section>`:''}
+    <section class="card"><div class="card-h"><div><h3>Thu nhập đi đâu qua các tháng</h3><p>Nét đứt: ngân sách chi${D.some(d=>d.partial)?'. *: tháng đang chạy':''}</p></div></div><div class="chart t"><canvas id="mFlow"></canvas></div></section>
+    <section class="card"><div class="card-h"><div><h3>Từng danh mục qua các tháng</h3></div></div><div class="chart t"><canvas id="mCats"></canvas></div></section>
+    <section class="card l6"><div class="card-h"><div><h3>Xem kỹ một danh mục</h3><p>Nét đứt: hạn mức</p></div>
       <select class="inp" id="trendSel" style="width:auto" aria-label="Chọn danh mục">${CATS.map(c=>`<option value="${c.id}" ${c.id===trendCat?'selected':''}>${c.ic} ${c.name}</option>`).join('')}</select></div><div class="chart"><canvas id="mOne"></canvas></div></section>
-    <section class="card l6"><div class="card-h"><div><h3>Tổng chi và tỷ lệ tiết kiệm</h3><p>Cột là tổng chi, đường là % thu nhập giữ lại. Tháng đang chạy tính theo dự kiến cả tháng.</p></div></div><div class="chart"><canvas id="mRate"></canvas></div></section>
-    <section class="card"><div class="card-h"><div><h3>Bản đồ nhiệt hạn mức</h3><p>Mỗi ô là % hạn mức đã dùng. Hàng nào đỏ nhiều tháng là danh mục cần chỉnh.</p></div></div><div class="tbl heat">${heatMonths(D)}</div></section>
-    <section class="card"><div class="card-h"><div><h3>Bảng so sánh</h3><p>Mũi tên là thay đổi so với tháng liền trước</p></div></div><div class="tbl">${compareTable(D.map(d=>({lab:mLab(d),sp:d.sp,sv:d.sv,inc:d.income,tot:d.total})),'TB tháng')}</div></section>
+    <section class="card l6"><div class="card-h"><div><h3>Tổng chi và tỷ lệ tiết kiệm</h3><p>Tháng đang chạy tính theo dự kiến</p></div></div><div class="chart"><canvas id="mRate"></canvas></div></section>
+    <section class="card"><div class="card-h"><div><h3>Bản đồ nhiệt hạn mức</h3><p>% hạn mức đã dùng</p></div></div><div class="tbl heat">${heatMonths(D)}</div></section>
+    <section class="card"><div class="card-h"><div><h3>Bảng so sánh</h3></div></div><div class="tbl">${compareTable(D.map(d=>({lab:mLab(d),sp:d.sp,sv:d.sv,inc:d.income,tot:d.total})),'TB tháng')}</div></section>
    </div>`;
   drawMonth(D);
 }
@@ -793,7 +792,7 @@ function anaYear(box){
   }else ins.push(`Chưa có dữ liệu năm ${selYear-1} để so sánh cùng kỳ. Các biểu đồ bên dưới vẫn hiển thị số liệu từng năm.`);
   if(A.months){const mi=A.monthly.reduce((b,v,i)=>v!=null&&(b<0||v>A.monthly[b])?i:b,-1);if(mi>=0)ins.push(`Tháng chi nhiều nhất năm ${selYear}: <b>tháng ${mi+1}</b> (${short(A.monthly[mi])}).`)}
   const avgA=A.months?A.exp/A.months:0,avgP=P.months?P.exp/P.months:null;
-  box.innerHTML=`<p class="sub" style="margin:-6px 0 14px;color:var(--muted);font-size:13px">So sánh ${span} ${selYear} với cùng kỳ ${selYear-1}${ytd?' vì năm nay chưa hết':''}.</p>
+  box.innerHTML=`${ytd?`<p class="sub" style="margin:-6px 0 14px;color:var(--muted);font-size:13px">So với cùng kỳ ${span} ${selYear-1}</p>`:''}
    <div class="statrow six" style="margin-bottom:16px">
     <div class="stat"><span class="k">Thu nhập</span><span class="v num">${short(A.income)}</span>${deltaHtml(A.income,hasP?P.income:null,true)}</div>
     <div class="stat"><span class="k">Tổng chi</span><span class="v num">${short(A.exp)}</span>${deltaHtml(A.exp,hasP?P.exp:null,false)}</div>
@@ -801,13 +800,13 @@ function anaYear(box){
     ${SAV.map(c=>`<div class="stat"><span class="k">${c.ic} ${c.name}</span><span class="v num">${short(A[c.id])}</span>${deltaHtml(A[c.id],hasP?P[c.id]:null,true)}</div>`).join('')}
     <div class="stat"><span class="k">Tỷ lệ tiết kiệm</span><span class="v num">${A.rate==null?'–':pct(A.rate)}</span>${deltaHtml((A.rate||0)*100,hasP&&P.rate!=null?P.rate*100:null,true,'pt')}</div></div>
    <div class="grid">
-    <section class="card s5"><div class="card-h"><div><h3>Nhận xét</h3><p>${selYear} so với ${selYear-1}</p></div></div><ul class="tips">${ins.map(t=>`<li>${t}</li>`).join('')}</ul></section>
-    <section class="card s7"><div class="card-h"><div><h3>Chi tiêu từng tháng qua các năm</h3><p>Mỗi đường là một năm, cùng tháng nằm thẳng hàng để dễ so. Đoạn nét đứt là tháng đang chạy, chưa đủ số liệu.</p></div></div><div class="chart"><canvas id="yLine"></canvas></div></section>
-    <section class="card l6"><div class="card-h"><div><h3>Tổng theo năm</h3><p>Thu nhập, chi tiêu và để dành của từng năm${ys.includes(NOW_Y)?'. Dấu * là năm đang chạy.':''}</p></div></div><div class="chart t"><canvas id="yTot"></canvas></div></section>
-    <section class="card l6"><div class="card-h"><div><h3>Thu nhập được chia thế nào</h3><p>Tỷ lệ trên thu nhập của từng năm</p></div></div><div class="chart t"><canvas id="yMix"></canvas></div></section>
-    <section class="card"><div class="card-h"><div><h3>Danh mục: ${selYear} so với ${selYear-1}</h3><p>${span==='cả năm'?'Cả năm':'Cùng kỳ '+span}, sắp theo số tiền năm ${selYear}</p></div></div><div class="chart t" style="height:${Math.max(320,CATS.length*26)}px"><canvas id="yCats"></canvas></div></section>
-    <section class="card"><div class="card-h"><div><h3>Bản đồ nhiệt theo tháng</h3><p>Hàng là năm, cột là tháng. Ô càng đậm là tháng chi càng nhiều, giúp thấy mùa cao điểm như Tết.</p></div></div><div class="tbl heat">${heatYears(ys)}</div></section>
-    <section class="card"><div class="card-h"><div><h3>Bảng so sánh các năm</h3><p>Số liệu cả năm. Mũi tên là thay đổi so với năm liền trước; năm đang chạy (*) được so với cùng kỳ năm trước. Cột trung bình chỉ tính các năm trọn vẹn.</p></div></div><div class="tbl">${compareTable(ys.slice(-6).map(y=>{const g=yearAgg(y,12),shape=g=>({sp:g.cats,sv:Object.fromEntries(SAV.map(c=>[c.id,g[c.id]])),inc:g.income,tot:g.exp});const col={lab:y+(y===NOW_Y?'*':''),...shape(g),partial:y===NOW_Y};if(y===NOW_Y&&ys.includes(y-1))col.base=shape(yearAgg(y-1,NOW_M));return col}),'TB năm')}</div></section>
+    <section class="card s5"><div class="card-h"><div><h3>Nhận xét</h3></div></div><ul class="tips">${ins.map(t=>`<li>${t}</li>`).join('')}</ul></section>
+    <section class="card s7"><div class="card-h"><div><h3>Chi tiêu từng tháng qua các năm</h3><p>Nét đứt: tháng đang chạy</p></div></div><div class="chart"><canvas id="yLine"></canvas></div></section>
+    <section class="card l6"><div class="card-h"><div><h3>Tổng theo năm</h3>${ys.includes(NOW_Y)?'<p>*: năm đang chạy</p>':''}</div></div><div class="chart t"><canvas id="yTot"></canvas></div></section>
+    <section class="card l6"><div class="card-h"><div><h3>Thu nhập được chia thế nào</h3></div></div><div class="chart t"><canvas id="yMix"></canvas></div></section>
+    <section class="card"><div class="card-h"><div><h3>Danh mục: ${selYear} so với ${selYear-1}</h3>${span==='cả năm'?'':`<p>Cùng kỳ ${span}</p>`}</div></div><div class="chart t" style="height:${Math.max(320,CATS.length*26)}px"><canvas id="yCats"></canvas></div></section>
+    <section class="card"><div class="card-h"><div><h3>Bản đồ nhiệt theo tháng</h3></div></div><div class="tbl heat">${heatYears(ys)}</div></section>
+    <section class="card"><div class="card-h"><div><h3>Bảng so sánh các năm</h3>${ys.includes(NOW_Y)?'<p>(*) so với cùng kỳ năm trước</p>':''}</div></div><div class="tbl">${compareTable(ys.slice(-6).map(y=>{const g=yearAgg(y,12),shape=g=>({sp:g.cats,sv:Object.fromEntries(SAV.map(c=>[c.id,g[c.id]])),inc:g.income,tot:g.exp});const col={lab:y+(y===NOW_Y?'*':''),...shape(g),partial:y===NOW_Y};if(y===NOW_Y&&ys.includes(y-1))col.base=shape(yearAgg(y-1,NOW_M));return col}),'TB năm')}</div></section>
    </div>`;
   drawYear(ys,upTo);
 }
@@ -853,16 +852,13 @@ function pBudget(box){
     ${ALL.filter(c=>c.group===k).map(c=>{const b=m.budgets[c.id]||0,s=k==='save'?sv[c.id]:sp[c.id],r=b?s/b:(s?2:0),cls=k==='save'?c.c:`var(--${r>1?'exp':r>=.8?'warn':'ink2'})`;
       return`<div class="row">${ico(c)}<div class="t"><label class="n" for="b-${c.id}">${c.name}</label><div class="s">${k==='save'?'đã để dành':'đã chi'} ${short(s)}${b&&k!=='save'&&s>b?` <span class="up">vượt ${short(s-b)}</span>`:''}</div><div class="pbar"><i style="width:${Math.min(100,r*100)}%;background:${cls}"></i></div></div><input id="b-${c.id}" data-b="${c.id}" inputmode="decimal" value="${NF.format(b)}" aria-label="Hạn mức ${c.name}" ${budgetLocked?'disabled':''}></div>`}).join('')}</section>`;
   box.innerHTML=`<div class="grid">
-   <section class="card s7"><div class="card-h"><div><h3>Thu nhập và phân bổ</h3></div></div>
+   <section class="card"><div class="card-h"><div><h3>Thu nhập và phân bổ</h3></div></div>
     <label class="field">Thu nhập tháng<input id="pIncome" inputmode="decimal" value="${NF.format(inc)}" ${budgetLocked?'disabled':''}></label>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px"><label class="field" style="flex:1 1 80px">Thiết yếu (%)<input id="pNeed" inputmode="numeric" value="${Math.round((m.needPct!=null?m.needPct:.3)*100)}" ${budgetLocked?'disabled':''}></label><label class="field" style="flex:1 1 80px">Mong muốn (%)<input id="pWant" inputmode="numeric" value="${Math.round((m.wantPct!=null?m.wantPct:.3)*100)}" ${budgetLocked?'disabled':''}></label><label class="field" style="flex:1 1 80px">Tiết kiệm (%)<input id="pSave" inputmode="numeric" value="${Math.round((m.savePct||0)*100)}" ${budgetLocked?'disabled':''}></label></div>
+    <div style="margin-top:8px">${[['need','Thiết yếu','ink2'],['want','Mong muốn','ink2'],['save','Tiết kiệm','gold']].map(([k,n,col])=>`<div class="row"><div class="t"><div class="n">${n}</div><div class="pbar"><i style="width:${Math.min(100,(inc?g[k]/inc:0)*100)}%;background:var(--${col})"></i></div></div><div class="a num">${pct(inc?g[k]/inc:0)}<small>${fmt(g[k])}</small></div></div>`).join('')}</div>
     <div class="alloc" style="margin-top:16px" aria-hidden="true"><i style="width:${g.need/base*100}%;background:var(--brand)"></i><i style="width:${g.want/base*100}%;background:var(--want)"></i>${SAV.map(c=>`<i style="width:${(m.budgets[c.id]||0)/base*100}%;background:${c.c}"></i>`).join('')}</div>
     <ul class="tips"><li class="${free<0?'o':free>inc*.05?'w':''}">${free<0?`Kế hoạch đang vượt thu nhập <b>${fmt(-free)}</b>. Giảm bớt hạn mức hoặc mục tiêu tiết kiệm.`:free>0?`Còn <b>${fmt(free)}</b> chưa phân bổ. Có thể cộng vào tiết kiệm.`:'Kế hoạch đã cân: mỗi đồng thu nhập đều có chỗ.'}</li></ul>
-    <div class="btns" style="margin-top:14px"><button class="btn" data-act="split" ${budgetLocked?'disabled':''}>Chia lại theo tỷ lệ thiết lập</button>${sel<=NOW_YM?`<button class="btn" data-act="nextplan" ${budgetLocked?'disabled':''}>Tạo kế hoạch ${ymLabel(shiftYm(sel,1)).toLowerCase()}</button>`:''}</div>
+    ${sel<=NOW_YM?`<div class="btns" style="margin-top:14px"><button class="btn" data-act="nextplan" ${budgetLocked?'disabled':''}>Tạo kế hoạch ${ymLabel(shiftYm(sel,1)).toLowerCase()}</button></div>`:''}
     ${(()=>{const old=Object.keys(S.months).filter(k=>k!==sel).sort().reverse();return(old.length&&Object.keys(m.budgets).length===0)?`<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center;border-top:1px solid var(--line);padding-top:14px"><select id="copyFrom" class="btn" style="flex:1 1 180px;text-align:left;font-weight:normal;height:44px" ${budgetLocked?'disabled':''}><option value="">-- Sao chép từ tháng cũ --</option>${old.map(k=>`<option value="${k}">${ymLabel(k)}</option>`).join('')}</select><button class="btn" data-act="copyplan" style="flex:1 1 auto;justify-content:center;height:44px" ${budgetLocked?'disabled':''}>Sao chép</button></div>`:''})()}
-   </section>
-   <section class="card s5"><div class="card-h"><div><h3>Tỷ lệ phân bổ</h3></div></div>
-    ${[['need','Thiết yếu',m.needPct!=null?m.needPct:.3,'ink2'],['want','Mong muốn',m.wantPct!=null?m.wantPct:.3,'ink2'],['save','Tiết kiệm',m.savePct||0,'gold']].map(([k,n,sg,col])=>`<div class="row"><div class="t"><div class="n">${n}</div><div class="pbar"><i style="width:${Math.min(100,(inc?g[k]/inc:0)*100)}%;background:var(--${col})"></i></div></div><div class="a num">${pct(inc?g[k]/inc:0)}<small>thiết lập ${pct(sg)}</small></div></div>`).join('')}
    </section>
    ${grp('need')}${grp('want')}${grp('save')}
    <div class="l6" style="display:grid;gap:16px;align-content:start">${goalsHtml()}</div>
@@ -930,7 +926,6 @@ document.addEventListener('click',e=>{
   else if(act==='prev'||act==='next'){const k=act==='next'?1:-1;if(page==='analytics'&&anaMode==='year')selYear+=k;else{sel=shiftYm(sel,k);selYear=+sel.slice(0,4)}render()}
   else if(act==='goplan'){page='budget';render()}
   else if(act==='create'){ensureM(sel);store.persist();render()}
-  else if(act==='split'){const m=getM(sel);m.budgets=defaultBudgets(m.income,m.needPct!=null?m.needPct:.3,m.wantPct!=null?m.wantPct:.3,m.savePct);store.month(sel);store.persist();render();toast('Đã chia lại theo tỷ lệ thiết lập')}
   else if(act==='nextplan'){const m=getM(sel);if(!m)return;const{target,plan}=nextPlan(sel);
     if(getM(target)&&!confirm(ymLabel(target)+' đã có kế hoạch. Thay hạn mức bằng kế hoạch mới? Giao dịch đã ghi vẫn giữ nguyên.'))return;
     S.months[target]=plan;store.month(target);store.persist();sel=target;page='budget';render();toast('Đã tạo kế hoạch '+ymLabel(target).toLowerCase()+', hãy rà lại')}
@@ -969,9 +964,6 @@ document.addEventListener('change',e=>{
   if(el.id==='trendSel'){trendCat=el.value;render();return}
   const m=getM(sel);if(!m)return;
   if(el.id==='pIncome'){const v=parseMoney(el.value);if(v>=0){const was=m.income;m.income=v;if(!was&&!budgetSum(m))m.budgets=defaultBudgets(v,m.needPct!=null?m.needPct:.3,m.wantPct!=null?m.wantPct:.3,m.savePct);else{const cur=saveSum(m),tgt=v*m.savePct;SAV.forEach(c=>m.budgets[c.id]=r50(cur?(m.budgets[c.id]||0)/cur*tgt:tgt*c.w))}}}
-  else if(el.id==='pNeed'){const v=parseFloat(el.value);if(v>=0&&v<=100){m.needPct=v/100;}}
-  else if(el.id==='pWant'){const v=parseFloat(el.value);if(v>=0&&v<=100){m.wantPct=v/100;}}
-  else if(el.id==='pSave'){const v=parseFloat(el.value);if(v>=0&&v<=100){m.savePct=v/100;const tgt=m.income*m.savePct,cur=saveSum(m);SAV.forEach(c=>m.budgets[c.id]=r50(cur?(m.budgets[c.id]||0)/cur*tgt:tgt*c.w))}}
   else if(el.dataset.b){const v=parseMoney(el.value);if(v>=0){m.budgets[el.dataset.b]=v;if(CAT[el.dataset.b].group==='save'&&m.income)m.savePct=Math.min(.9,saveSum(m)/m.income)}}
   else return;
   store.month(sel);store.persist();render();
